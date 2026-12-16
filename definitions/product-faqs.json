@@ -1,0 +1,38 @@
+{
+  "recipe": "product-faqs",
+  "metaobjects": [
+    {
+      "type": "faq",
+      "name": "FAQ",
+      "description": "One question and answer. Reuse the same entry on many products.",
+      "displayNameKey": "question",
+      "access": { "storefront": "PUBLIC_READ" },
+      "fieldDefinitions": [
+        {
+          "key": "question",
+          "name": "Question",
+          "type": "single_line_text_field",
+          "required": true,
+          "validations": [{ "name": "max", "value": "200" }]
+        },
+        {
+          "key": "answer",
+          "name": "Answer",
+          "type": "rich_text_field",
+          "required": true
+        }
+      ]
+    }
+  ],
+  "metafields": [
+    {
+      "ownerType": "PRODUCT",
+      "namespace": "custom",
+      "key": "faqs",
+      "name": "FAQs",
+      "type": "list.metaobject_reference",
+      "metaobjectType": "faq",
+      "description": "Questions shown on this product page, in this order."
+    }
+  ]
+}
