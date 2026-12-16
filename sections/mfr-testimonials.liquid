@@ -1,0 +1,135 @@
+{% comment %}
+  Section: Testimonials from metaobjects
+
+  Customer quotes with star rating, name, city, photo and a link to the
+  product they bought. Each quote is a "Testimonial" metaobject entry. On a
+  product page the section can show only the quotes linked to that product.
+
+  Metaobjects:
+  - testimonial (author, city, quote, rating, photo, product, verified)
+  Metafields: none (entries are read with shop.metaobjects.testimonial or
+  picked in the "Testimonials" setting).
+
+  Which entries are shown:
+  - The entries picked in the "Testimonials" setting, or every entry when
+    nothing is picked (shop.metaobjects.testimonial.values).
+  - With "Only this product's testimonials" on a product page, only
+    entries whose Product field is the current product.
+
+  Layout: a grid on desktop and a swipeable row (CSS scroll snap, no
+  JavaScript) on phones.
+
+  Usage:
+    Theme editor > Add section > "Testimonials" (home page, product pages,
+    any page). Or in a template file: {% section 'mfr-testimonials' %}
+{% endcomment %}
+
+{%- liquid
+  assign mfr_items = section.settings.testimonials
+  if mfr_items == blank
+    assign mfr_items = shop.metaobjects.testimonial.values
+  endif
+  assign mfr_filter = false
+  if section.settings.product_only and product != blank
+    assign mfr_filter = true
+  endif
+
+  capture mfr_cards
+    assign mfr_count = 0
+    for t in mfr_items
+      if mfr_count >= section.settings.limit
+        break
+      endif
+      if mfr_filter and t.product.value.id != product.id
+        continue
+      endif
+      assign mfr_count = mfr_count | plus: 1
+      render 'mfr-testimonial-card', testimonial: t, show_photo: section.settings.show_photos, show_product: section.settings.show_product
+    endfor
+  endcapture
+-%}
+
+{%- if mfr_cards != blank -%}
+  <div class="mfr-testimonials page-width section-{{ section.id }}-padding">
+    {%- if section.settings.heading != blank -%}
+      <h2 class="mfr-testimonials__heading">{{ section.settings.heading | escape }}</h2>
+    {%- endif -%}
+    <ul class="mfr-testimonials__list" role="list" style="--mfr-cols: {{ section.settings.columns }};">
+      {{ mfr_cards }}
+    </ul>
+  </div>
+{%- elsif request.design_mode -%}
+  <div class="mfr-testimonials page-width">
+    <p class="mfr-testimonials__empty">Testimonials: add entries under Content > Metaobjects > Testimonial.</p>
+  </div>
+{%- endif -%}
+
+{% style %}
+  .section-{{ section.id }}-padding {
+    padding-top: {{ section.settings.padding_top | times: 0.75 | round: 0 }}px;
+    padding-bottom: {{ section.settings.padding_bottom | times: 0.75 | round: 0 }}px;
+  }
+  @media screen and (min-width: 750px) {
+    .section-{{ section.id }}-padding {
+      padding-top: {{ section.settings.padding_top }}px;
+      padding-bottom: {{ section.settings.padding_bottom }}px;
+    }
+  }
+{% endstyle %}
+
+{% stylesheet %}
+  .mfr-testimonials__heading { margin: 0 0 1.25rem; }
+  .mfr-testimonials__list { display: grid; grid-auto-flow: column; grid-auto-columns: 85%; gap: 1rem; margin: 0; padding: 0 0 .5rem; list-style: none; overflow-x: auto; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; }
+  .mfr-testimonials__list > li { scroll-snap-align: start; }
+  @media (min-width: 750px) {
+    .mfr-testimonials__list { grid-auto-flow: row; grid-template-columns: repeat(var(--mfr-cols, 3), minmax(0, 1fr)); gap: 1.5rem; overflow: visible; }
+  }
+  .mfr-testimonials__empty { padding: 1rem; border: 1px dashed currentColor; opacity: .7; }
+  .mfr-testimonial { height: 100%; }
+  .mfr-testimonial__figure { display: flex; flex-direction: column; height: 100%; margin: 0; padding: 1.25rem; border: 1px solid rgba(var(--color-foreground, 18 18 18), .12); border-radius: .5rem; }
+  .mfr-testimonial__stars { display: flex; gap: 2px; margin: 0 0 .75rem; }
+  .mfr-testimonial__stars svg { fill: none; stroke: currentColor; stroke-width: 1.5; }
+  .mfr-testimonial__stars svg.is-filled { fill: #e8a317; stroke: #e8a317; }
+  .mfr-testimonial__quote { flex: 1; margin: 0 0 1rem; padding: 0; border: 0; font-style: normal; }
+  .mfr-testimonial__quote p { margin: 0; }
+  .mfr-testimonial__author { display: flex; align-items: center; gap: .75rem; font-size: .92em; }
+  .mfr-testimonial__photo { width: 48px; height: 48px; border-radius: 50%; object-fit: cover; flex: none; }
+  .mfr-testimonial__city { opacity: .75; }
+  .mfr-testimonial__verified, .mfr-testimonial__product { display: block; font-size: .9em; }
+  .mfr-testimonial__verified { opacity: .75; }
+  .mfr-testimonial__product { color: inherit; }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Testimonials",
+  "tag": "section",
+  "class": "section mfr-testimonials-section",
+  "settings": [
+    { "type": "text", "id": "heading", "label": "Heading", "default": "What our customers say" },
+    {
+      "type": "metaobject_list",
+      "id": "testimonials",
+      "label": "Testimonials",
+      "metaobject_type": "testimonial",
+      "limit": 24,
+      "info": "Leave empty to use every testimonial entry."
+    },
+    {
+      "type": "checkbox",
+      "id": "product_only",
+      "label": "Only this product's testimonials",
+      "default": false,
+      "info": "On product pages, show only entries whose Product field is the current product."
+    },
+    { "type": "range", "id": "limit", "label": "Maximum testimonials", "min": 1, "max": 24, "step": 1, "default": 6 },
+    { "type": "range", "id": "columns", "label": "Columns on desktop", "min": 1, "max": 4, "step": 1, "default": 3 },
+    { "type": "checkbox", "id": "show_photos", "label": "Show customer photos", "default": true },
+    { "type": "checkbox", "id": "show_product", "label": "Link to the product", "default": true },
+    { "type": "header", "content": "Section padding" },
+    { "type": "range", "id": "padding_top", "label": "Top padding", "min": 0, "max": 100, "step": 4, "unit": "px", "default": 36 },
+    { "type": "range", "id": "padding_bottom", "label": "Bottom padding", "min": 0, "max": 100, "step": 4, "unit": "px", "default": 36 }
+  ],
+  "presets": [{ "name": "Testimonials" }]
+}
+{% endschema %}

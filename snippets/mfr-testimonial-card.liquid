@@ -1,0 +1,71 @@
+{% comment %}
+  Snippet: Testimonial card
+
+  One testimonial as a list item: stars, quote, customer name and city,
+  optional photo and a link to the product. Used by the
+  mfr-testimonials section; render it yourself to place a single quote.
+
+  Metaobjects:
+  - testimonial (author, city, quote, rating, photo, product, verified)
+
+  Accepts:
+  - testimonial   {Object}   A testimonial metaobject entry. Required.
+  - show_photo    {Boolean}  Optional. Default: true
+  - show_product  {Boolean}  Optional. Default: true
+
+  The star rating is drawn with inline SVG and announced as text, for
+  example "Rated 4 out of 5". The card styles (.mfr-testimonial*) live in
+  the mfr-testimonials section's {% stylesheet %}, so they are loaded once
+  instead of once per card. Copy them if you render the card on its own.
+
+  Usage:
+    {% render 'mfr-testimonial-card', testimonial: shop.metaobjects.testimonial['ayesha-karachi'] %}
+{% endcomment %}
+
+{%- liquid
+  assign t = testimonial
+  assign mfr_rating = t.rating.value.rating | round | plus: 0
+  assign mfr_scale = t.rating.value.scale_max | round | plus: 0
+  if mfr_scale < 1
+    assign mfr_scale = 5
+  endif
+  assign mfr_photo = true
+  if show_photo == false
+    assign mfr_photo = false
+  endif
+  assign mfr_product_link = true
+  if show_product == false
+    assign mfr_product_link = false
+  endif
+-%}
+
+{%- if t != blank and t.quote.value != blank -%}
+  <li class="mfr-testimonial">
+    <figure class="mfr-testimonial__figure">
+      {%- if mfr_rating > 0 -%}
+        <p class="mfr-testimonial__stars" role="img" aria-label="Rated {{ mfr_rating }} out of {{ mfr_scale }}">
+          {%- for i in (1..mfr_scale) -%}
+            <svg aria-hidden="true" focusable="false" width="18" height="18" viewBox="0 0 24 24"{% if i <= mfr_rating %} class="is-filled"{% endif %}><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.5 1.3 6.6L12 17.3l-5.9 3.2 1.3-6.6-4.9-4.5 6.6-.8z"/></svg>
+          {%- endfor -%}
+        </p>
+      {%- endif -%}
+      <blockquote class="mfr-testimonial__quote">
+        <p>{{ t.quote.value | strip | escape | newline_to_br }}</p>
+      </blockquote>
+      <figcaption class="mfr-testimonial__author">
+        {%- if mfr_photo and t.photo.value != blank -%}
+          {{ t.photo.value | image_url: width: 96, height: 96, crop: 'center' | image_tag: loading: 'lazy', width: 48, height: 48, class: 'mfr-testimonial__photo', alt: '' }}
+        {%- endif -%}
+        <span>
+          <strong>{{ t.author.value | escape }}</strong>
+          {%- if t.city.value != blank -%}<span class="mfr-testimonial__city">, {{ t.city.value | escape }}</span>{%- endif -%}
+          {%- if t.verified.value == true -%}<span class="mfr-testimonial__verified">Verified buyer</span>{%- endif -%}
+          {%- if mfr_product_link and t.product.value != blank -%}
+            <a class="mfr-testimonial__product" href="{{ t.product.value.url }}">{{ t.product.value.title | escape }}</a>
+          {%- endif -%}
+        </span>
+      </figcaption>
+    </figure>
+  </li>
+{%- endif -%}
+

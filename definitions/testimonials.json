@@ -1,0 +1,41 @@
+{
+  "recipe": "testimonials",
+  "metaobjects": [
+    {
+      "type": "testimonial",
+      "name": "Testimonial",
+      "description": "A customer quote with an optional rating, photo and product.",
+      "displayNameKey": "author",
+      "access": { "storefront": "PUBLIC_READ" },
+      "fieldDefinitions": [
+        { "key": "author", "name": "Customer name", "type": "single_line_text_field", "required": true },
+        { "key": "city", "name": "City", "type": "single_line_text_field" },
+        {
+          "key": "quote",
+          "name": "Quote",
+          "type": "multi_line_text_field",
+          "required": true,
+          "validations": [{ "name": "max", "value": "600" }]
+        },
+        {
+          "key": "rating",
+          "name": "Rating",
+          "type": "rating",
+          "validations": [
+            { "name": "scale_min", "value": "1.0" },
+            { "name": "scale_max", "value": "5.0" }
+          ]
+        },
+        {
+          "key": "photo",
+          "name": "Photo",
+          "type": "file_reference",
+          "validations": [{ "name": "file_type_options", "value": "[\"Image\"]" }]
+        },
+        { "key": "product", "name": "Product", "type": "product_reference", "description": "The product the customer bought. Used to show this quote on that product page." },
+        { "key": "verified", "name": "Verified buyer", "type": "boolean" }
+      ]
+    }
+  ],
+  "metafields": []
+}
