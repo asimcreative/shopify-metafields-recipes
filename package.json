@@ -1,0 +1,30 @@
+{
+  "name": "shopify-metafields-recipes",
+  "version": "1.0.0",
+  "description": "Copy-paste Shopify metafields and metaobjects recipes in Liquid for Online Store 2.0 themes: size charts, product specs, product FAQs, ingredients, store locations, testimonials, related products, delivery estimates and COD notes.",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "check": "node scripts/check.mjs",
+    "test": "node --test \"test/*.test.mjs\" && node scripts/check.mjs"
+  },
+  "keywords": [
+    "shopify",
+    "shopify-metafields",
+    "shopify-metaobjects",
+    "liquid",
+    "online-store-2.0",
+    "dawn",
+    "shopify-theme"
+  ],
+  "author": "Muhammad Asim Saleem (https://www.asimsaleem.dev)",
+  "license": "MIT",
+  "homepage": "https://github.com/asimcreative/shopify-metafields-recipes",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/asimcreative/shopify-metafields-recipes.git"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
