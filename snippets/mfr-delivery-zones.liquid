@@ -1,0 +1,95 @@
+{% comment %}
+  Snippet: Delivery times and fees by city
+
+  A table of delivery zones ("Karachi: 1-2 working days, Rs. 150, COD
+  available"), managed as "Delivery zone" metaobject entries. Use it on the
+  shipping policy page, in an FAQ answer or under the product form.
+
+  Metaobjects:
+  - delivery_zone (name, areas, min_days, max_days, fee, cod_available)
+
+  Accepts:
+  - heading  {String}  Optional table caption. Default: "Delivery times"
+  - limit    {Number}  Optional. Default: 20
+
+  Fees are numbers in the store currency and are formatted with the money
+  filter. A fee of 0 shows "Free".
+
+  Usage:
+    {% render 'mfr-delivery-zones' %}
+    {% render 'mfr-delivery-zones', heading: 'Delivery across Pakistan' %}
+{% endcomment %}
+
+{%- liquid
+  assign mfr_zones = shop.metaobjects.delivery_zone.values
+  assign mfr_limit = limit | default: 20
+  assign mfr_has_fee = false
+  assign mfr_has_cod = false
+  for zone in mfr_zones
+    if zone.fee.value != blank
+      assign mfr_has_fee = true
+    endif
+    if zone.cod_available.value != blank
+      assign mfr_has_cod = true
+    endif
+  endfor
+-%}
+
+{%- if mfr_zones != blank -%}
+  <div class="mfr-zones">
+    <table class="mfr-zones__table">
+      <caption>{{ heading | default: 'Delivery times' | escape }}</caption>
+      <thead>
+        <tr>
+          <th scope="col">City or region</th>
+          <th scope="col">Delivery time</th>
+          {%- if mfr_has_fee -%}<th scope="col">Fee</th>{%- endif -%}
+          {%- if mfr_has_cod -%}<th scope="col">Cash on delivery</th>{%- endif -%}
+        </tr>
+      </thead>
+      <tbody>
+        {%- for zone in mfr_zones limit: mfr_limit -%}
+          <tr>
+            <th scope="row">
+              {{ zone.name.value | escape }}
+              {%- if zone.areas.value != blank -%}
+                <span class="mfr-zones__areas">{{ zone.areas.value | strip | escape | newline_to_br | replace: '<br />', ',' }}</span>
+              {%- endif -%}
+            </th>
+            <td>
+              {%- assign mfr_zmin = zone.min_days.value | plus: 0 -%}
+              {%- assign mfr_zmax = zone.max_days.value | plus: 0 -%}
+              {%- if mfr_zmax <= mfr_zmin -%}
+                {{ mfr_zmin }} working {% if mfr_zmin == 1 %}day{% else %}days{% endif %}
+              {%- else -%}
+                {{ mfr_zmin }}&ndash;{{ mfr_zmax }} working days
+              {%- endif -%}
+            </td>
+            {%- if mfr_has_fee -%}
+              <td>
+                {%- if zone.fee.value == blank -%}
+                  &mdash;
+                {%- elsif zone.fee.value == 0 -%}
+                  Free
+                {%- else -%}
+                  {{ zone.fee.value | times: 100 | round | money }}
+                {%- endif -%}
+              </td>
+            {%- endif -%}
+            {%- if mfr_has_cod -%}
+              <td>{% if zone.cod_available.value == true %}Available{% else %}Not available{% endif %}</td>
+            {%- endif -%}
+          </tr>
+        {%- endfor -%}
+      </tbody>
+    </table>
+  </div>
+{%- endif -%}
+
+<style>
+  .mfr-zones { overflow-x: auto; }
+  .mfr-zones__table { width: 100%; border-collapse: collapse; }
+  .mfr-zones__table caption { margin-bottom: .5rem; font-weight: 600; text-align: left; }
+  .mfr-zones__table th, .mfr-zones__table td { padding: .6rem .5rem; border-bottom: 1px solid rgba(var(--color-foreground, 18 18 18), .12); text-align: left; vertical-align: top; }
+  .mfr-zones__areas { display: block; font-weight: normal; font-size: .88em; opacity: .75; }
+</style>

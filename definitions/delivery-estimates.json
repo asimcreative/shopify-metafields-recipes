@@ -1,0 +1,70 @@
+{
+  "recipe": "delivery-estimates",
+  "metaobjects": [
+    {
+      "type": "delivery_zone",
+      "name": "Delivery zone",
+      "description": "Delivery time and fee for a city or region.",
+      "displayNameKey": "name",
+      "access": { "storefront": "PUBLIC_READ" },
+      "fieldDefinitions": [
+        { "key": "name", "name": "Zone name", "type": "single_line_text_field", "required": true },
+        {
+          "key": "areas",
+          "name": "Cities or areas",
+          "type": "multi_line_text_field",
+          "description": "Optional list of cities covered, one per line."
+        },
+        {
+          "key": "min_days",
+          "name": "Minimum working days",
+          "type": "number_integer",
+          "required": true,
+          "validations": [{ "name": "min", "value": "0" }, { "name": "max", "value": "60" }]
+        },
+        {
+          "key": "max_days",
+          "name": "Maximum working days",
+          "type": "number_integer",
+          "required": true,
+          "validations": [{ "name": "min", "value": "0" }, { "name": "max", "value": "60" }]
+        },
+        {
+          "key": "fee",
+          "name": "Delivery fee",
+          "type": "number_decimal",
+          "description": "In your store currency. 0 for free delivery. Leave empty to hide."
+        },
+        { "key": "cod_available", "name": "Cash on delivery available", "type": "boolean" }
+      ]
+    }
+  ],
+  "metafields": [
+    {
+      "ownerType": "PRODUCT",
+      "namespace": "custom",
+      "key": "delivery_min_days",
+      "name": "Delivery: minimum working days",
+      "type": "number_integer",
+      "validations": [{ "name": "min", "value": "0" }, { "name": "max", "value": "60" }],
+      "description": "Overrides the store default for this product, e.g. made-to-order items."
+    },
+    {
+      "ownerType": "PRODUCT",
+      "namespace": "custom",
+      "key": "delivery_max_days",
+      "name": "Delivery: maximum working days",
+      "type": "number_integer",
+      "validations": [{ "name": "min", "value": "0" }, { "name": "max", "value": "60" }]
+    },
+    {
+      "ownerType": "SHOP",
+      "namespace": "custom",
+      "key": "dispatch_cutoff_hour",
+      "name": "Same-day dispatch cut-off hour",
+      "type": "number_integer",
+      "validations": [{ "name": "min", "value": "0" }, { "name": "max", "value": "23" }],
+      "description": "Orders after this hour (store time zone, 24h) are counted from the next day. Empty means no cut-off."
+    }
+  ]
+}
