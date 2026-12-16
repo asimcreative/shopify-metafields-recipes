@@ -1,0 +1,45 @@
+{
+  "recipe": "product-specs",
+  "metafields": [
+    {
+      "ownerType": "PRODUCT",
+      "namespace": "custom",
+      "key": "specs",
+      "name": "Specifications",
+      "type": "multi_line_text_field",
+      "description": "One spec per line as \"Label: Value\", e.g. \"Fabric: Lawn, 100% cotton\"."
+    },
+    {
+      "ownerType": "PRODUCT",
+      "namespace": "custom",
+      "key": "material",
+      "name": "Material",
+      "type": "single_line_text_field",
+      "description": "Main material or fabric."
+    },
+    {
+      "ownerType": "PRODUCT",
+      "namespace": "custom",
+      "key": "care_instructions",
+      "name": "Care instructions",
+      "type": "multi_line_text_field",
+      "description": "Washing and care, one instruction per line."
+    },
+    {
+      "ownerType": "PRODUCT",
+      "namespace": "custom",
+      "key": "warranty",
+      "name": "Warranty",
+      "type": "single_line_text_field",
+      "description": "e.g. \"1 year brand warranty\". Leave empty if none."
+    },
+    {
+      "ownerType": "PRODUCTVARIANT",
+      "namespace": "custom",
+      "key": "dimensions",
+      "name": "Dimensions",
+      "type": "single_line_text_field",
+      "description": "Per-variant size, e.g. \"45 x 30 x 12 cm\"."
+    }
+  ]
+}

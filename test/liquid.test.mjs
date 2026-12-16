@@ -109,11 +109,13 @@ test('metafield and metaobject references are collected', () => {
   const src = `{{ product.metafields.custom.size_chart.value }}
 {{ shop.metafields.custom.cod_fee | money }}
 {{ product.selected_or_first_available_variant.metafields.custom.weight }}
+{{ my_variant.metafields.custom.colour }}
 {% for t in shop.metaobjects.testimonial.values %}{% endfor %}
 {% schema %}{"settings":[{"type":"metaobject","metaobject_type":"store_location"}]}{% endschema %}`;
   assert.deepEqual([...metafieldReferences(src)].sort(), [
     'product.custom.size_chart',
     'shop.custom.cod_fee',
+    'variant.custom.colour',
     'variant.custom.weight',
   ]);
   assert.deepEqual([...metaobjectReferences(src)].sort(), ['store_location', 'testimonial']);

@@ -265,8 +265,9 @@ export function metafieldReferences(source) {
   while ((match = re.exec(source))) {
     refs.add(`${match[1]}.${match[2]}.${match[3]}`);
   }
-  // selected_or_first_available_variant.metafields... counts as a variant reference.
-  const variantRe = /\b(?:selected_or_first_available_variant|selected_variant|current_variant)\.metafields\.([a-z0-9_]+)\.([a-z0-9_]+)/g;
+  // Any variable ending in "variant" (selected_or_first_available_variant,
+  // current_variant, my_variant) counts as a variant reference.
+  const variantRe = /\b\w+_variant\.metafields\.([a-z0-9_]+)\.([a-z0-9_]+)/g;
   while ((match = variantRe.exec(source))) {
     refs.add(`variant.${match[1]}.${match[2]}`);
   }
