@@ -1,0 +1,46 @@
+{
+  "recipe": "cod-notes",
+  "metafields": [
+    {
+      "ownerType": "PRODUCT",
+      "namespace": "custom",
+      "key": "cod_available",
+      "name": "Cash on delivery available",
+      "type": "boolean",
+      "description": "Set to false for products that must be paid online (custom orders, high-value items). Empty counts as available."
+    },
+    {
+      "ownerType": "PRODUCT",
+      "namespace": "custom",
+      "key": "cod_note",
+      "name": "Cash on delivery note",
+      "type": "single_line_text_field",
+      "description": "Optional text that replaces the default note for this product.",
+      "validations": [{ "name": "max", "value": "160" }]
+    },
+    {
+      "ownerType": "SHOP",
+      "namespace": "custom",
+      "key": "cod_enabled",
+      "name": "Cash on delivery enabled",
+      "type": "boolean",
+      "description": "Master switch. Set to false to hide every COD note, e.g. during a sale with prepaid orders only."
+    },
+    {
+      "ownerType": "SHOP",
+      "namespace": "custom",
+      "key": "cod_fee",
+      "name": "Cash on delivery fee",
+      "type": "number_decimal",
+      "description": "Extra charge for COD orders in the store currency. Empty or 0 means no fee."
+    },
+    {
+      "ownerType": "SHOP",
+      "namespace": "custom",
+      "key": "cod_max_order",
+      "name": "Cash on delivery order limit",
+      "type": "number_decimal",
+      "description": "Largest order total accepted with COD, in the store currency. Empty means no limit."
+    }
+  ]
+}

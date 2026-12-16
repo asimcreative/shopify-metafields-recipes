@@ -1,0 +1,97 @@
+{% comment %}
+  Snippet: Cash on delivery (COD) note for product and cart
+
+  Product page: "Cash on delivery available. Rs. 100 COD fee, orders up to
+  Rs. 50,000." or, for products marked as prepaid only, "Online payment
+  only for this item."
+  Cart: warns when the cart is over the COD limit, or names the items that
+  must be paid online.
+
+  Metafields:
+  - product.metafields.custom.cod_available  (boolean, false = prepaid only)
+  - product.metafields.custom.cod_note       (single_line_text_field)
+  - shop.metafields.custom.cod_enabled       (boolean, master switch)
+  - shop.metafields.custom.cod_fee           (number_decimal, store currency)
+  - shop.metafields.custom.cod_max_order     (number_decimal, store currency)
+
+  Accepts:
+  - product   {Object}  The product. Required on product pages.
+  - context   {String}  'product' (default) or 'cart'.
+  - text      {String}  Default note. Default: "Cash on delivery available"
+
+  This snippet only informs customers. Whether COD is offered at checkout is
+  set in Settings > Payments > Manual payment methods. Keep the two in sync.
+
+  Usage:
+    {% render 'mfr-cod-note', product: product %}
+    {% render 'mfr-cod-note', context: 'cart' %}
+{% endcomment %}
+
+{%- liquid
+  assign mfr_enabled = true
+  if shop.metafields.custom.cod_enabled.value == false
+    assign mfr_enabled = false
+  endif
+  assign mfr_fee = shop.metafields.custom.cod_fee.value | default: 0 | times: 100 | round
+  assign mfr_max = shop.metafields.custom.cod_max_order.value | default: 0 | times: 100 | round
+  assign mfr_context = context | default: 'product'
+-%}
+
+{%- if mfr_enabled -%}
+  {%- if mfr_context == 'cart' -%}
+    {%- liquid
+      assign mfr_prepaid = ''
+      for item in cart.items
+        if item.product.metafields.custom.cod_available.value == false
+          assign mfr_prepaid = mfr_prepaid | append: item.product.title | append: '|'
+        endif
+      endfor
+      assign mfr_prepaid = mfr_prepaid | split: '|' | uniq
+    -%}
+    {%- if cart.item_count > 0 -%}
+      {%- if mfr_prepaid.size > 0 -%}
+        <p class="mfr-cod mfr-cod--warning" role="status">
+          Cash on delivery is not available for: {{ mfr_prepaid | join: ', ' | escape }}. Please pay online for this order, or remove these items to pay on delivery.
+        </p>
+      {%- elsif mfr_max > 0 and cart.total_price > mfr_max -%}
+        <p class="mfr-cod mfr-cod--warning" role="status">
+          Cash on delivery is available for orders up to {{ mfr_max | money }}. Your total is {{ cart.total_price | money }}, so please pay online.
+        </p>
+      {%- else -%}
+        <p class="mfr-cod">
+          {{ text | default: 'Cash on delivery available' | escape }}
+          {%- if mfr_fee > 0 %} ({{ mfr_fee | money }} COD fee){% endif -%}.
+        </p>
+      {%- endif -%}
+    {%- endif -%}
+  {%- elsif product != blank -%}
+    {%- if product.metafields.custom.cod_available.value == false -%}
+      <p class="mfr-cod mfr-cod--off">
+        <svg aria-hidden="true" focusable="false" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg>
+        <span>Online payment only for this item.</span>
+      </p>
+    {%- else -%}
+      <p class="mfr-cod">
+        <svg aria-hidden="true" focusable="false" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 12h.01M18 12h.01"/></svg>
+        <span>
+          <strong>{{ product.metafields.custom.cod_note.value | default: text | default: 'Cash on delivery available' | escape }}</strong>
+          {%- if mfr_fee > 0 or mfr_max > 0 -%}
+            <span class="mfr-cod__details">
+              {%- if mfr_fee > 0 -%}{{ mfr_fee | money }} COD fee{%- endif -%}
+              {%- if mfr_fee > 0 and mfr_max > 0 -%}, {% endif -%}
+              {%- if mfr_max > 0 -%}orders up to {{ mfr_max | money }}{%- endif -%}
+            </span>
+          {%- endif -%}
+        </span>
+      </p>
+    {%- endif -%}
+  {%- endif -%}
+{%- endif -%}
+
+<style>
+  .mfr-cod { display: flex; align-items: flex-start; gap: .5rem; margin: .75rem 0; }
+  .mfr-cod svg { flex: none; margin-top: .1em; }
+  .mfr-cod__details { display: block; font-size: .9em; opacity: .8; }
+  .mfr-cod--warning { padding: .75rem 1rem; border-left: 3px solid #b45309; background: rgba(180, 83, 9, .08); }
+  .mfr-cod--off { opacity: .85; }
+</style>
