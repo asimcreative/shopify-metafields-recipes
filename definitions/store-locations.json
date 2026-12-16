@@ -1,0 +1,45 @@
+{
+  "recipe": "store-locations",
+  "metaobjects": [
+    {
+      "type": "store_location",
+      "name": "Store location",
+      "description": "A physical shop, outlet or pickup point.",
+      "displayNameKey": "name",
+      "access": { "storefront": "PUBLIC_READ" },
+      "fieldDefinitions": [
+        { "key": "name", "name": "Name", "type": "single_line_text_field", "required": true },
+        { "key": "city", "name": "City", "type": "single_line_text_field", "required": true },
+        { "key": "address", "name": "Address", "type": "multi_line_text_field", "required": true },
+        {
+          "key": "phone",
+          "name": "Phone",
+          "type": "single_line_text_field",
+          "description": "As customers should dial it, e.g. 021 0000000 or +92 300 0000000."
+        },
+        {
+          "key": "whatsapp",
+          "name": "WhatsApp number",
+          "type": "single_line_text_field",
+          "description": "International format, digits only, e.g. 923000000000.",
+          "validations": [{ "name": "regex", "value": "^[0-9]{10,15}$" }]
+        },
+        {
+          "key": "opening_hours",
+          "name": "Opening hours",
+          "type": "multi_line_text_field",
+          "description": "One line per day range, e.g. \"Mon-Sat: 11am - 10pm\"."
+        },
+        { "key": "map_url", "name": "Map link", "type": "url", "description": "Google Maps share link. Optional: built from the address when empty." },
+        {
+          "key": "image",
+          "name": "Photo",
+          "type": "file_reference",
+          "validations": [{ "name": "file_type_options", "value": "[\"Image\"]" }]
+        },
+        { "key": "pickup", "name": "Offers store pickup", "type": "boolean" }
+      ]
+    }
+  ],
+  "metafields": []
+}
