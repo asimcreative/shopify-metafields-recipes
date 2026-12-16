@@ -6,6 +6,7 @@
   "type": "module",
   "scripts": {
     "check": "node scripts/check.mjs",
+    "graphql": "node scripts/to-graphql.mjs",
     "test": "node --test \"test/*.test.mjs\" && node scripts/check.mjs"
   },
   "keywords": [
