@@ -1,0 +1,67 @@
+{
+  "recipe": "ingredients",
+  "metaobjects": [
+    {
+      "type": "ingredient",
+      "name": "Ingredient",
+      "description": "A key ingredient with a photo and what it does. Shared by every product that contains it.",
+      "displayNameKey": "name",
+      "access": { "storefront": "PUBLIC_READ" },
+      "fieldDefinitions": [
+        { "key": "name", "name": "Name", "type": "single_line_text_field", "required": true },
+        {
+          "key": "image",
+          "name": "Image",
+          "type": "file_reference",
+          "validations": [{ "name": "file_type_options", "value": "[\"Image\"]" }]
+        },
+        {
+          "key": "benefit",
+          "name": "Benefit",
+          "type": "multi_line_text_field",
+          "description": "One or two short sentences, e.g. \"Soothes and calms irritated skin.\""
+        },
+        { "key": "origin", "name": "Origin", "type": "single_line_text_field", "description": "e.g. \"Cold-pressed, Hunza valley\"." }
+      ]
+    }
+  ],
+  "metafields": [
+    {
+      "ownerType": "PRODUCT",
+      "namespace": "custom",
+      "key": "key_ingredients",
+      "name": "Key ingredients",
+      "type": "list.metaobject_reference",
+      "metaobjectType": "ingredient",
+      "validations": [{ "name": "list.max", "value": "8" }]
+    },
+    {
+      "ownerType": "PRODUCT",
+      "namespace": "custom",
+      "key": "full_ingredients",
+      "name": "Full ingredient list",
+      "type": "multi_line_text_field",
+      "description": "The complete list exactly as printed on the pack (INCI for cosmetics)."
+    },
+    {
+      "ownerType": "PRODUCT",
+      "namespace": "custom",
+      "key": "allergens",
+      "name": "Allergens",
+      "type": "list.single_line_text_field",
+      "validations": [
+        {
+          "name": "choices",
+          "value": "[\"Milk\",\"Eggs\",\"Peanuts\",\"Tree nuts\",\"Gluten\",\"Soy\",\"Sesame\",\"Fish\",\"Shellfish\",\"Mustard\"]"
+        }
+      ]
+    },
+    {
+      "ownerType": "PRODUCT",
+      "namespace": "custom",
+      "key": "how_to_use",
+      "name": "How to use",
+      "type": "rich_text_field"
+    }
+  ]
+}

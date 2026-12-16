@@ -1,0 +1,144 @@
+{% comment %}
+  Section: Ingredients and allergens
+
+  Key ingredients as a grid of cards (photo, name, benefit, origin), the full
+  ingredient list in a collapsible panel, allergen badges and "How to use".
+  Made for food, skincare, herbal and beauty products. Each ingredient is a
+  metaobject entry, so "Aloe vera" is described once and reused.
+
+  Metaobjects:
+  - ingredient (name, image, benefit, origin)
+  Metafields:
+  - product.metafields.custom.key_ingredients   (list.metaobject_reference -> ingredient)
+  - product.metafields.custom.full_ingredients  (multi_line_text_field)
+  - product.metafields.custom.allergens         (list.single_line_text_field, with choices)
+  - product.metafields.custom.how_to_use        (rich_text_field)
+
+  Every part is optional; the section renders nothing when the product has
+  none of these metafields filled in.
+
+  Usage:
+    Theme editor > Products > Default product > Add section > "Ingredients".
+    Or in a template file: {% section 'mfr-ingredients' %}
+{% endcomment %}
+
+{%- liquid
+  assign mfr_key = product.metafields.custom.key_ingredients.value
+  assign mfr_full = product.metafields.custom.full_ingredients.value
+  assign mfr_allergens = product.metafields.custom.allergens.value
+  assign mfr_how = product.metafields.custom.how_to_use
+  assign mfr_has_content = false
+  if mfr_key != blank or mfr_full != blank or mfr_allergens != blank or mfr_how.value != blank
+    assign mfr_has_content = true
+  endif
+-%}
+
+{%- if mfr_has_content -%}
+  <div class="mfr-ingredients page-width section-{{ section.id }}-padding">
+    {%- if section.settings.heading != blank -%}
+      <h2 class="mfr-ingredients__heading">{{ section.settings.heading | escape }}</h2>
+    {%- endif -%}
+
+    {%- if mfr_key != blank -%}
+      <ul class="mfr-ingredients__grid" role="list" style="--mfr-cols: {{ section.settings.columns }};">
+        {%- for item in mfr_key -%}
+          <li class="mfr-ingredients__card">
+            {%- if item.image.value != blank -%}
+              {{ item.image.value | image_url: width: 480 | image_tag: loading: 'lazy', widths: '160, 240, 320, 480', sizes: '(min-width: 990px) 240px, (min-width: 750px) 30vw, 45vw', class: 'mfr-ingredients__image', alt: item.name.value }}
+            {%- endif -%}
+            <h3 class="mfr-ingredients__name">{{ item.name.value | escape }}</h3>
+            {%- if item.benefit.value != blank -%}
+              <p class="mfr-ingredients__benefit">{{ item.benefit.value | escape | newline_to_br }}</p>
+            {%- endif -%}
+            {%- if item.origin.value != blank -%}
+              <p class="mfr-ingredients__origin">{{ item.origin.value | escape }}</p>
+            {%- endif -%}
+          </li>
+        {%- endfor -%}
+      </ul>
+    {%- endif -%}
+
+    {%- if mfr_allergens != blank -%}
+      <div class="mfr-ingredients__allergens">
+        <strong>{{ section.settings.allergen_label | escape }}</strong>
+        <ul class="mfr-ingredients__badges" role="list">
+          {%- for allergen in mfr_allergens -%}
+            <li class="mfr-ingredients__badge">{{ allergen | escape }}</li>
+          {%- endfor -%}
+        </ul>
+      </div>
+    {%- endif -%}
+
+    {%- if mfr_full != blank -%}
+      <details class="mfr-ingredients__panel"{% if section.settings.open_full_list %} open{% endif %}>
+        <summary>{{ section.settings.full_list_label | escape }}</summary>
+        <p class="mfr-ingredients__full">{{ mfr_full | escape | newline_to_br }}</p>
+      </details>
+    {%- endif -%}
+
+    {%- if mfr_how.value != blank -%}
+      <details class="mfr-ingredients__panel">
+        <summary>{{ section.settings.how_to_label | escape }}</summary>
+        <div class="rte">{{ mfr_how | metafield_tag }}</div>
+      </details>
+    {%- endif -%}
+  </div>
+{%- elsif request.design_mode -%}
+  <div class="mfr-ingredients page-width">
+    <p class="mfr-ingredients__empty">Ingredients: fill this product's Key ingredients, Full ingredient list, Allergens or How to use metafields.</p>
+  </div>
+{%- endif -%}
+
+{% style %}
+  .section-{{ section.id }}-padding {
+    padding-top: {{ section.settings.padding_top | times: 0.75 | round: 0 }}px;
+    padding-bottom: {{ section.settings.padding_bottom | times: 0.75 | round: 0 }}px;
+  }
+  @media screen and (min-width: 750px) {
+    .section-{{ section.id }}-padding {
+      padding-top: {{ section.settings.padding_top }}px;
+      padding-bottom: {{ section.settings.padding_bottom }}px;
+    }
+  }
+{% endstyle %}
+
+{% stylesheet %}
+  .mfr-ingredients__heading { margin: 0 0 1.25rem; }
+  .mfr-ingredients__grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; margin: 0 0 1.5rem; padding: 0; list-style: none; }
+  @media (min-width: 750px) { .mfr-ingredients__grid { grid-template-columns: repeat(var(--mfr-cols, 4), minmax(0, 1fr)); gap: 1.5rem; } }
+  .mfr-ingredients__card { text-align: center; }
+  .mfr-ingredients__image { display: block; width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; border-radius: 50%; margin: 0 auto .75rem; max-width: 160px; }
+  .mfr-ingredients__name { margin: 0 0 .35rem; font-size: 1.05em; }
+  .mfr-ingredients__benefit, .mfr-ingredients__origin { margin: 0 0 .25rem; font-size: .92em; }
+  .mfr-ingredients__origin { opacity: .7; }
+  .mfr-ingredients__allergens { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin-bottom: 1rem; }
+  .mfr-ingredients__badges { display: flex; flex-wrap: wrap; gap: .4rem; margin: 0; padding: 0; list-style: none; }
+  .mfr-ingredients__badge { padding: .2rem .65rem; border: 1px solid currentColor; border-radius: 999px; font-size: .85em; }
+  .mfr-ingredients__panel { max-width: 52rem; border-top: 1px solid rgba(var(--color-foreground, 18 18 18), .15); }
+  .mfr-ingredients__panel:last-child { border-bottom: 1px solid rgba(var(--color-foreground, 18 18 18), .15); }
+  .mfr-ingredients__panel > summary { padding: 1rem 0; font-weight: 600; cursor: pointer; }
+  .mfr-ingredients__panel > summary:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+  .mfr-ingredients__full { margin: 0 0 1rem; font-size: .92em; line-height: 1.6; }
+  .mfr-ingredients__empty { padding: 1rem; border: 1px dashed currentColor; opacity: .7; }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Ingredients",
+  "tag": "section",
+  "class": "section mfr-ingredients-section",
+  "enabled_on": { "templates": ["product"] },
+  "settings": [
+    { "type": "text", "id": "heading", "label": "Heading", "default": "What's inside" },
+    { "type": "range", "id": "columns", "label": "Cards per row on desktop", "min": 2, "max": 6, "step": 1, "default": 4 },
+    { "type": "text", "id": "allergen_label", "label": "Allergens label", "default": "Contains:" },
+    { "type": "text", "id": "full_list_label", "label": "Full list label", "default": "Full ingredient list" },
+    { "type": "checkbox", "id": "open_full_list", "label": "Open the full list by default", "default": false },
+    { "type": "text", "id": "how_to_label", "label": "How to use label", "default": "How to use" },
+    { "type": "header", "content": "Section padding" },
+    { "type": "range", "id": "padding_top", "label": "Top padding", "min": 0, "max": 100, "step": 4, "unit": "px", "default": 36 },
+    { "type": "range", "id": "padding_bottom", "label": "Bottom padding", "min": 0, "max": 100, "step": 4, "unit": "px", "default": 36 }
+  ],
+  "presets": [{ "name": "Ingredients" }]
+}
+{% endschema %}
