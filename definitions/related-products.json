@@ -1,0 +1,14 @@
+{
+  "recipe": "related-products",
+  "metafields": [
+    {
+      "ownerType": "PRODUCT",
+      "namespace": "custom",
+      "key": "related_products",
+      "name": "Related products",
+      "type": "list.product_reference",
+      "description": "Hand-picked products shown under \"You may also like\". Leave empty to use Shopify's automatic recommendations.",
+      "validations": [{ "name": "list.max", "value": "12" }]
+    }
+  ]
+}

@@ -1,0 +1,162 @@
+{% comment %}
+  Section: Related products (hand-picked, with automatic fallback)
+
+  "You may also like" for the product page. Uses the products picked in the
+  product's Related products metafield when there are any, otherwise loads
+  Shopify's product recommendations (which also respect the related products
+  you set in the Search & Discovery app).
+
+  Metafields:
+  - product.metafields.custom.related_products  (list.product_reference)
+
+  How it works:
+  - Hand-picked products are rendered on the server, no extra request.
+  - Without picks, the section renders an empty <mfr-related-products>
+    element. When it scrolls near the viewport, it fetches this same section
+    from routes.product_recommendations_url?section_id=...&product_id=...
+    and swaps in the result. In that request recommendations.performed? is
+    true and recommendations.products holds the products.
+  - If neither source has products, the element removes itself.
+
+  Usage:
+    Theme editor > Products > Default product > Add section >
+    "Related products" (replace Dawn's "Product recommendations").
+    Or in a template file: {% section 'mfr-related-products' %}
+{% endcomment %}
+
+{%- liquid
+  assign mfr_limit = section.settings.limit
+  assign mfr_picked = product.metafields.custom.related_products.value
+  assign mfr_has_picked = false
+  if recommendations.performed? == false and mfr_picked != blank
+    assign mfr_has_picked = true
+  endif
+-%}
+
+<mfr-related-products
+  class="mfr-related page-width section-{{ section.id }}-padding"
+  {% unless mfr_has_picked or recommendations.performed? %}
+    data-url="{{ routes.product_recommendations_url }}?section_id={{ section.id }}&product_id={{ product.id }}&limit={{ mfr_limit }}&intent={{ section.settings.intent }}"
+  {% endunless %}
+>
+  {%- capture mfr_items -%}
+    {%- if recommendations.performed? -%}
+      {%- for item in recommendations.products limit: mfr_limit -%}
+        <li class="mfr-related__item">{% render 'mfr-product-card', product: item %}</li>
+      {%- endfor -%}
+    {%- elsif mfr_has_picked -%}
+      {%- assign mfr_count = 0 -%}
+      {%- for item in mfr_picked -%}
+        {%- if mfr_count >= mfr_limit -%}{%- break -%}{%- endif -%}
+        {%- if item.id == product.id -%}{%- continue -%}{%- endif -%}
+        {%- if section.settings.hide_sold_out and item.available == false -%}{%- continue -%}{%- endif -%}
+        {%- assign mfr_count = mfr_count | plus: 1 -%}
+        <li class="mfr-related__item">{% render 'mfr-product-card', product: item %}</li>
+      {%- endfor -%}
+    {%- endif -%}
+  {%- endcapture -%}
+
+  {%- if mfr_items != blank -%}
+    {%- if section.settings.heading != blank -%}
+      <h2 class="mfr-related__heading">{{ section.settings.heading | escape }}</h2>
+    {%- endif -%}
+    <ul class="mfr-related__grid" role="list" style="--mfr-cols: {{ section.settings.columns }};">
+      {{ mfr_items }}
+    </ul>
+  {%- endif -%}
+</mfr-related-products>
+
+{% style %}
+  .section-{{ section.id }}-padding {
+    padding-top: {{ section.settings.padding_top | times: 0.75 | round: 0 }}px;
+    padding-bottom: {{ section.settings.padding_bottom | times: 0.75 | round: 0 }}px;
+  }
+  @media screen and (min-width: 750px) {
+    .section-{{ section.id }}-padding {
+      padding-top: {{ section.settings.padding_top }}px;
+      padding-bottom: {{ section.settings.padding_bottom }}px;
+    }
+  }
+{% endstyle %}
+
+{% stylesheet %}
+  .mfr-related { display: block; }
+  .mfr-related:empty { display: none; }
+  .mfr-related__heading { margin: 0 0 1.25rem; }
+  .mfr-related__grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; margin: 0; padding: 0; list-style: none; }
+  @media (min-width: 990px) { .mfr-related__grid { grid-template-columns: repeat(var(--mfr-cols, 4), minmax(0, 1fr)); gap: 1.5rem; } }
+  .mfr-card__link { display: block; color: inherit; text-decoration: none; }
+  .mfr-card__link:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+  .mfr-card__media { position: relative; aspect-ratio: 1; overflow: hidden; background: rgba(var(--color-foreground, 18 18 18), .04); border-radius: .35rem; }
+  .mfr-card__image { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .mfr-card__badge { position: absolute; top: .5rem; left: .5rem; padding: .15rem .55rem; border-radius: 999px; background: rgb(var(--color-foreground, 18 18 18)); color: rgb(var(--color-background, 255 255 255)); font-size: .8em; }
+  .mfr-card__title { display: block; margin-top: .6rem; }
+  .mfr-card__link:hover .mfr-card__title { text-decoration: underline; }
+  .mfr-card__price { margin: .25rem 0 0; }
+  .mfr-card__compare { margin-left: .4rem; opacity: .65; }
+{% endstylesheet %}
+
+{% javascript %}
+  if (!customElements.get('mfr-related-products')) {
+    customElements.define('mfr-related-products', class extends HTMLElement {
+      connectedCallback() {
+        const url = this.dataset.url;
+        if (!url) {
+          if (!this.querySelector('li')) this.remove();
+          return;
+        }
+        const load = () => {
+          fetch(url)
+            .then((response) => (response.ok ? response.text() : ''))
+            .then((text) => {
+              const html = new DOMParser().parseFromString(text, 'text/html');
+              const fresh = html.querySelector('mfr-related-products');
+              if (fresh && fresh.querySelector('li')) {
+                this.innerHTML = fresh.innerHTML;
+              } else {
+                this.remove();
+              }
+            })
+            .catch(() => this.remove());
+        };
+        if (!('IntersectionObserver' in window)) return load();
+        const observer = new IntersectionObserver((entries) => {
+          if (!entries[0].isIntersecting) return;
+          observer.disconnect();
+          load();
+        }, { rootMargin: '0px 0px 400px 0px' });
+        observer.observe(this);
+      }
+    });
+  }
+{% endjavascript %}
+
+{% schema %}
+{
+  "name": "Related products",
+  "tag": "section",
+  "class": "section mfr-related-section",
+  "enabled_on": { "templates": ["product"] },
+  "settings": [
+    { "type": "text", "id": "heading", "label": "Heading", "default": "You may also like" },
+    { "type": "range", "id": "limit", "label": "Maximum products", "min": 2, "max": 12, "step": 1, "default": 4 },
+    { "type": "range", "id": "columns", "label": "Columns on desktop", "min": 2, "max": 6, "step": 1, "default": 4 },
+    { "type": "checkbox", "id": "hide_sold_out", "label": "Hide sold out hand-picked products", "default": true },
+    {
+      "type": "select",
+      "id": "intent",
+      "label": "Automatic recommendations",
+      "options": [
+        { "value": "related", "label": "Related (similar products)" },
+        { "value": "complementary", "label": "Complementary (goes well with)" }
+      ],
+      "default": "related",
+      "info": "Used when the product has no hand-picked related products. Complementary products are set in the Search & Discovery app."
+    },
+    { "type": "header", "content": "Section padding" },
+    { "type": "range", "id": "padding_top", "label": "Top padding", "min": 0, "max": 100, "step": 4, "unit": "px", "default": 36 },
+    { "type": "range", "id": "padding_bottom", "label": "Bottom padding", "min": 0, "max": 100, "step": 4, "unit": "px", "default": 36 }
+  ],
+  "presets": [{ "name": "Related products" }]
+}
+{% endschema %}

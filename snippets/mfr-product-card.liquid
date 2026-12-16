@@ -1,0 +1,57 @@
+{% comment %}
+  Snippet: Minimal product card
+
+  A small, theme-independent product card (image, title, price, sale and
+  sold-out labels) used by the mfr-related-products section. Swap it for
+  your theme's own card (Dawn: 'card-product') if you prefer.
+
+  Metafields: none
+
+  Accepts:
+  - product  {Object}  The product. Required.
+  - sizes    {String}  Optional "sizes" attribute for the image.
+             Default: '(min-width: 990px) 25vw, 50vw'
+
+  Images use image_url with several widths, so the browser downloads the
+  smallest file that fits, and loading="lazy" because cards are usually
+  below the fold.
+
+  Usage:
+    {% render 'mfr-product-card', product: related_product %}
+{% endcomment %}
+
+{%- liquid
+  assign mfr_image = product.featured_media.preview_image
+  assign mfr_sizes = sizes | default: '(min-width: 990px) 25vw, 50vw'
+  assign mfr_on_sale = false
+  if product.compare_at_price > product.price
+    assign mfr_on_sale = true
+  endif
+-%}
+
+<div class="mfr-card">
+  <a class="mfr-card__link" href="{{ product.url }}">
+    <div class="mfr-card__media">
+      {%- if mfr_image != blank -%}
+        {{ mfr_image | image_url: width: 720 | image_tag: loading: 'lazy', widths: '240, 360, 480, 720', sizes: mfr_sizes, class: 'mfr-card__image', alt: mfr_image.alt | default: product.title }}
+      {%- else -%}
+        {{ 'product-1' | placeholder_svg_tag: 'mfr-card__image mfr-card__placeholder' }}
+      {%- endif -%}
+      {%- if product.available == false -%}
+        <span class="mfr-card__badge">Sold out</span>
+      {%- elsif mfr_on_sale -%}
+        <span class="mfr-card__badge">Sale</span>
+      {%- endif -%}
+    </div>
+    <span class="mfr-card__title">{{ product.title | escape }}</span>
+  </a>
+  <p class="mfr-card__price">
+    {%- if product.price_varies -%}From {% endif -%}
+    {%- if mfr_on_sale -%}
+      <span class="visually-hidden">Sale price</span>{{ product.price | money }}
+      <s class="mfr-card__compare"><span class="visually-hidden">Regular price</span>{{ product.compare_at_price | money }}</s>
+    {%- else -%}
+      {{ product.price | money }}
+    {%- endif -%}
+  </p>
+</div>
