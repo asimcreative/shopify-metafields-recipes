@@ -1,0 +1,58 @@
+{
+  "recipe": "size-chart",
+  "metaobjects": [
+    {
+      "type": "size_chart",
+      "name": "Size chart",
+      "description": "A reusable size chart. Link one chart to many products.",
+      "displayNameKey": "title",
+      "access": { "storefront": "PUBLIC_READ" },
+      "fieldDefinitions": [
+        {
+          "key": "title",
+          "name": "Title",
+          "type": "single_line_text_field",
+          "required": true,
+          "description": "Shown as the dialog heading, e.g. \"Men's kurta sizes\"."
+        },
+        {
+          "key": "table",
+          "name": "Table (CSV)",
+          "type": "multi_line_text_field",
+          "required": true,
+          "description": "One row per line, cells separated by commas. The first line is the header row."
+        },
+        {
+          "key": "unit_note",
+          "name": "Unit note",
+          "type": "single_line_text_field",
+          "description": "Shown under the table, e.g. \"All measurements are in inches.\""
+        },
+        {
+          "key": "how_to_measure",
+          "name": "How to measure",
+          "type": "rich_text_field",
+          "description": "Optional measuring tips shown below the table."
+        },
+        {
+          "key": "image",
+          "name": "Guide image",
+          "type": "file_reference",
+          "validations": [{ "name": "file_type_options", "value": "[\"Image\"]" }],
+          "description": "Optional diagram showing where to measure."
+        }
+      ]
+    }
+  ],
+  "metafields": [
+    {
+      "ownerType": "PRODUCT",
+      "namespace": "custom",
+      "key": "size_chart",
+      "name": "Size chart",
+      "type": "metaobject_reference",
+      "metaobjectType": "size_chart",
+      "description": "Pick the size chart for this product. Leave empty to use the fallback chart."
+    }
+  ]
+}

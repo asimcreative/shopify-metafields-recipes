@@ -1,0 +1,152 @@
+{% comment %}
+  Snippet: Size chart from a metaobject
+
+  A "Size chart" button that opens a native <dialog> with a real HTML table.
+  The table is typed once in a "Size chart" metaobject entry as CSV and
+  linked to as many products as you like.
+
+  Metaobjects:
+  - size_chart (title, table, unit_note, how_to_measure, image)
+  Metafields:
+  - product.metafields.custom.size_chart  (metaobject_reference -> size_chart)
+
+  Where the chart comes from, in order:
+  1. The product's custom.size_chart metafield.
+  2. The size_chart entry whose handle is passed as fallback_handle, read
+     with shop.metaobjects.size_chart[handle]. Use it for one shared chart.
+  If neither exists, nothing is rendered.
+
+  Table format (the "Table (CSV)" field), first line is the header row:
+    Size, Chest, Length, Shoulder
+    S, 38, 27, 17
+    M, 40, 28, 17.5
+
+  Accepts:
+  - product          {Object}  The product. Required.
+  - fallback_handle  {String}  Optional handle of a size_chart entry.
+  - button_label     {String}  Optional. Default: "Size chart"
+
+  Accessibility:
+  - <dialog> with showModal(): focus moves in, Escape closes it, focus
+    returns to the button. Close button works without JS.
+  - Header cells use scope="col", the first column scope="row".
+  - Wide tables scroll horizontally inside the dialog.
+
+  Usage:
+    {% render 'mfr-size-chart', product: product %}
+    {% render 'mfr-size-chart', product: product, fallback_handle: 'kurta-sizes', button_label: 'Size guide' %}
+{% endcomment %}
+
+{%- liquid
+  assign mfr_sc = product.metafields.custom.size_chart.value
+  if mfr_sc == blank and fallback_handle != blank
+    assign mfr_sc = shop.metaobjects.size_chart[fallback_handle]
+  endif
+
+  assign mfr_sc_label = button_label | default: 'Size chart'
+  assign mfr_sc_id = 'MfrSizeChart-' | append: product.id
+  assign mfr_sc_rows = mfr_sc.table.value | strip | newline_to_br | strip_newlines | split: '<br />'
+-%}
+
+{%- if mfr_sc != blank and mfr_sc_rows.size > 0 -%}
+
+<div class="mfr-size-chart">
+  <button type="button" class="mfr-size-chart__open" aria-haspopup="dialog" aria-controls="{{ mfr_sc_id }}" data-mfr-dialog-open="{{ mfr_sc_id }}">
+    <svg aria-hidden="true" focusable="false" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 8h18v8H3z"/><path d="M7 8v3M11 8v4M15 8v3M19 8v4"/></svg>
+    <span>{{ mfr_sc_label | escape }}</span>
+  </button>
+
+  <dialog id="{{ mfr_sc_id }}" class="mfr-size-chart__dialog" aria-labelledby="{{ mfr_sc_id }}-title">
+    <div class="mfr-size-chart__header">
+      <h2 id="{{ mfr_sc_id }}-title" class="mfr-size-chart__title">{{ mfr_sc.title.value | escape }}</h2>
+      <form method="dialog">
+        <button type="submit" class="mfr-size-chart__close" aria-label="Close">&times;</button>
+      </form>
+    </div>
+
+    <div class="mfr-size-chart__scroll" tabindex="0" role="region" aria-labelledby="{{ mfr_sc_id }}-title">
+      <table class="mfr-size-chart__table">
+        {%- for mfr_row in mfr_sc_rows -%}
+          {%- assign mfr_row_clean = mfr_row | strip -%}
+          {%- if mfr_row_clean == blank -%}{%- continue -%}{%- endif -%}
+          {%- assign mfr_cells = mfr_row_clean | split: ',' -%}
+          {%- if forloop.first -%}
+            <thead>
+              <tr>
+                {%- for mfr_cell in mfr_cells -%}
+                  <th scope="col">{{ mfr_cell | strip | escape }}</th>
+                {%- endfor -%}
+              </tr>
+            </thead>
+            <tbody>
+          {%- else -%}
+            <tr>
+              {%- for mfr_cell in mfr_cells -%}
+                {%- if forloop.first -%}
+                  <th scope="row">{{ mfr_cell | strip | escape }}</th>
+                {%- else -%}
+                  <td>{{ mfr_cell | strip | escape }}</td>
+                {%- endif -%}
+              {%- endfor -%}
+            </tr>
+          {%- endif -%}
+          {%- if forloop.last -%}</tbody>{%- endif -%}
+        {%- endfor -%}
+      </table>
+    </div>
+
+    {%- if mfr_sc.unit_note.value != blank -%}
+      <p class="mfr-size-chart__note">{{ mfr_sc.unit_note.value | escape }}</p>
+    {%- endif -%}
+
+    {%- if mfr_sc.image.value != blank -%}
+      {{ mfr_sc.image.value | image_url: width: 900 | image_tag: loading: 'lazy', widths: '450, 900', sizes: '(min-width: 750px) 640px, 90vw', class: 'mfr-size-chart__image', alt: mfr_sc.title.value }}
+    {%- endif -%}
+
+    {%- if mfr_sc.how_to_measure.value != blank -%}
+      <div class="mfr-size-chart__tips">{{ mfr_sc.how_to_measure | metafield_tag }}</div>
+    {%- endif -%}
+  </dialog>
+</div>
+
+<style>
+  .mfr-size-chart__open { display: inline-flex; align-items: center; gap: .4rem; padding: .4rem 0; background: none; border: 0; color: inherit; font: inherit; text-decoration: underline; text-underline-offset: .2em; cursor: pointer; }
+  .mfr-size-chart__open:focus-visible, .mfr-size-chart__close:focus-visible, .mfr-size-chart__scroll:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+  .mfr-size-chart__dialog { width: min(42rem, calc(100vw - 2rem)); max-height: calc(100vh - 2rem); padding: 1.25rem; border: 0; border-radius: .5rem; color: rgb(var(--color-foreground, 18 18 18)); background: rgb(var(--color-background, 255 255 255)); }
+  .mfr-size-chart__dialog::backdrop { background: rgba(0, 0, 0, .5); }
+  .mfr-size-chart__header { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; margin-bottom: 1rem; }
+  .mfr-size-chart__title { margin: 0; font-size: 1.25em; }
+  .mfr-size-chart__close { width: 2.5rem; height: 2.5rem; border: 0; background: none; color: inherit; font-size: 1.75rem; line-height: 1; cursor: pointer; }
+  .mfr-size-chart__scroll { overflow-x: auto; }
+  .mfr-size-chart__table { width: 100%; border-collapse: collapse; font-size: .95em; }
+  .mfr-size-chart__table th, .mfr-size-chart__table td { padding: .55rem .75rem; border: 1px solid rgba(var(--color-foreground, 18 18 18), .15); text-align: center; white-space: nowrap; }
+  .mfr-size-chart__table thead th { background: rgba(var(--color-foreground, 18 18 18), .06); }
+  .mfr-size-chart__table tbody th { text-align: left; }
+  .mfr-size-chart__note { margin: .75rem 0 0; font-size: .9em; opacity: .8; }
+  .mfr-size-chart__image { display: block; width: 100%; height: auto; margin-top: 1rem; }
+  .mfr-size-chart__tips { margin-top: 1rem; }
+</style>
+
+<script>
+  (function () {
+    if (window.mfrDialogReady) return;
+    window.mfrDialogReady = true;
+    document.addEventListener('click', function (event) {
+      var opener = event.target.closest('[data-mfr-dialog-open]');
+      if (opener) {
+        var dialog = document.getElementById(opener.getAttribute('data-mfr-dialog-open'));
+        if (dialog && typeof dialog.showModal === 'function') dialog.showModal();
+        return;
+      }
+      // Close when the backdrop is clicked: the click lands on the dialog
+      // element itself but outside its box.
+      var dialogEl = event.target;
+      if (dialogEl.matches && dialogEl.matches('dialog[open][id^="Mfr"]')) {
+        var box = dialogEl.getBoundingClientRect();
+        var inside = event.clientX >= box.left && event.clientX <= box.right && event.clientY >= box.top && event.clientY <= box.bottom;
+        if (!inside) dialogEl.close();
+      }
+    });
+  })();
+</script>
+{%- endif -%}
