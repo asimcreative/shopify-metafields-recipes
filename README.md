@@ -2,10 +2,10 @@
 
 Copy-paste **Shopify metafields and metaobjects recipes in Liquid** for Online Store 2.0 themes such as Dawn: size charts, product specifications tables, per-product FAQs, ingredients, store locations, testimonials, related products, delivery estimates and cash on delivery (COD) notes. Each recipe comes with the exact metafield and metaobject definitions, a ready section or snippet with schema JSON, and a step-by-step guide.
 
+[![CI](https://github.com/asimcreative/shopify-metafields-recipes/actions/workflows/ci.yml/badge.svg)](https://github.com/asimcreative/shopify-metafields-recipes/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![Shopify Online Store 2.0](https://img.shields.io/badge/Shopify-Online%20Store%202.0-95bf47.svg)](https://shopify.dev/docs/storefronts/themes)
 [![Liquid](https://img.shields.io/badge/Liquid-sections%20%26%20snippets-7ab55c.svg)](https://shopify.dev/docs/api/liquid)
-[![Checks: node --test](https://img.shields.io/badge/checks-node%20--test-informational.svg)](#checks)
 [![No apps needed](https://img.shields.io/badge/apps-none%20needed-success.svg)](#faq)
 
 Metafields and metaobjects let merchants manage product content without editing theme code, but most tutorials stop at `{{ product.metafields.custom.x }}`. These recipes go further: which **type** to pick, how to read **lists** and **references**, how to fall back when a field is empty, how to keep the markup **accessible**, and how to add **structured data** without duplicating content.
