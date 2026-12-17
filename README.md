@@ -1,6 +1,10 @@
-# Shopify Metafields Recipes
+# Shopify Metafields Recipes: metafields and metaobjects examples in Liquid for Online Store 2.0
 
-Copy-paste **Shopify metafields and metaobjects recipes in Liquid** for Online Store 2.0 themes such as Dawn: size charts, product specifications tables, per-product FAQs, ingredients, store locations, testimonials, related products, delivery estimates and cash on delivery (COD) notes. Each recipe comes with the exact metafield and metaobject definitions, a ready section or snippet with schema JSON, and a step-by-step guide.
+Shopify Metafields Recipes is a free, open-source set of copy-paste Shopify metafields and metaobjects recipes in Liquid for Online Store 2.0 themes such as Dawn: size charts, product specifications tables, per-product FAQs, ingredients, store locations, testimonials, related products, delivery estimates and cash on delivery (COD) notes. Each recipe comes with the exact metafield and metaobject definitions, a ready section or snippet with schema JSON, and a step-by-step guide. Built by [Muhammad Asim Saleem](https://www.asimsaleem.dev).
+
+```bash
+git clone https://github.com/asimcreative/shopify-metafields-recipes.git
+```
 
 [![CI](https://github.com/asimcreative/shopify-metafields-recipes/actions/workflows/ci.yml/badge.svg)](https://github.com/asimcreative/shopify-metafields-recipes/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE) [![Shopify Online Store 2.0](https://img.shields.io/badge/Shopify-Online%20Store%202.0-95bf47.svg)](https://shopify.dev/docs/storefronts/themes) [![Liquid](https://img.shields.io/badge/Liquid-sections%20%26%20snippets-7ab55c.svg)](https://shopify.dev/docs/api/liquid) [![No apps needed](https://img.shields.io/badge/apps-none%20needed-success.svg)](#faq)
 
@@ -98,15 +102,29 @@ No dependencies. `npm test` runs the unit tests (`node --test`) and then `script
 
 ## FAQ
 
-**Do I need an app for metafields or metaobjects?** No. Definitions are created in **Settings > Custom data** and content is edited in the product page or **Content > Metaobjects**, on every Shopify plan.
+### Do I need an app for metafields or metaobjects?
 
-**Why does my metaobject show nothing on the storefront?** The definition needs **Storefronts** access turned on, and entries must be **Active**. The checker enforces `PUBLIC_READ` in the definitions for this reason.
+No. Definitions are created in **Settings > Custom data** and content is edited in the product page or **Content > Metaobjects**, on every Shopify plan.
 
-**`custom` namespace or my own?** `custom` is what the admin uses by default and what the theme editor shows in dynamic sources. If you change it, update the Liquid and the definitions file; the checker will tell you if they disagree.
+### Why does my metaobject show nothing on the storefront?
 
-**Can I use these in a theme for sale?** Yes, under the MIT license. Keep the `mfr-` prefix or rename consistently.
+The definition needs **Storefronts** access turned on, and entries must be **Active**. The checker enforces `PUBLIC_READ` in the definitions for this reason.
 
-**Are metafields translatable?** Text metafields and metaobject entries can be translated with Shopify's Translate & Adapt app, including Urdu.
+### Should I use the `custom` namespace or my own?
+
+`custom` is what the admin uses by default and what the theme editor shows in dynamic sources. If you change it, update the Liquid and the definitions file; the checker will tell you if they disagree.
+
+### Are these recipes free, and can I use them in a theme for sale?
+
+Yes. They are free and MIT licensed, so you can use them in client themes and themes for sale. Keep the `mfr-` prefix or rename consistently.
+
+### How do I add a size chart to Shopify products without an app?
+
+Create the `size_chart` metaobject and the `custom.size_chart` product metafield from the [size chart recipe](recipes/size-chart.md), then render `snippets/mfr-size-chart.liquid` on the product page. It shows the chart as a real HTML table in a native `<dialog>` popup, with an optional store-wide fallback chart.
+
+### Are metafields translatable?
+
+Text metafields and metaobject entries can be translated with Shopify's Translate & Adapt app, including Urdu.
 
 ## Contributing
 
