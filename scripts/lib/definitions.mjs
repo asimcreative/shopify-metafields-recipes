@@ -68,7 +68,20 @@ function checkValidations(validations, at, errors) {
         errors.push(`${at}.validations[${i}] "${v.name}" value must be a JSON array string`);
       }
     }
+    if ((v.name === 'list.min' || v.name === 'list.max') && !/^\d+$/.test(v.value)) {
+      errors.push(`${at}.validations[${i}] "${v.name}" value must be a whole number, found "${v.value}"`);
+    }
   });
+  // A minimum above the maximum makes every value invalid. Only numeric pairs
+  // are compared: "min" and "max" of a date field are dates.
+  for (const [lowName, highName] of [['min', 'max'], ['list.min', 'list.max']]) {
+    const low = validations.find((v) => v?.name === lowName)?.value;
+    const high = validations.find((v) => v?.name === highName)?.value;
+    const numeric = (value) => typeof value === 'string' && /^-?\d+(\.\d+)?$/.test(value);
+    if (numeric(low) && numeric(high) && Number(low) > Number(high)) {
+      errors.push(`${at}.validations "${lowName}" (${low}) is above "${highName}" (${high})`);
+    }
+  }
 }
 
 function checkField(field, at, errors) {

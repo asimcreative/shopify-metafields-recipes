@@ -84,6 +84,29 @@ test('choices validation must be a JSON array string', () => {
   assert.deepEqual(checkDefinitionFile(data, 'x').errors, []);
 });
 
+test('min above max and non-numeric list limits are caught', () => {
+  const data = {
+    recipe: 'x',
+    metafields: [{
+      ownerType: 'PRODUCT', namespace: 'custom', key: 'days', name: 'Days', type: 'number_integer',
+      validations: [{ name: 'min', value: '60' }, { name: 'max', value: '0' }],
+    }, {
+      ownerType: 'PRODUCT', namespace: 'custom', key: 'links', name: 'Links', type: 'list.url',
+      validations: [{ name: 'list.min', value: '2' }, { name: 'list.max', value: 'ten' }],
+    }],
+  };
+  const joined = checkDefinitionFile(data, 'x').errors.join('\n');
+  assert.match(joined, /metafields\[0\]\.validations "min" \(60\) is above "max" \(0\)/);
+  assert.match(joined, /metafields\[1\]\.validations\[1\] "list.max" value must be a whole number, found "ten"/);
+  data.metafields[0].validations = [{ name: 'min', value: '0' }, { name: 'max', value: '60' }];
+  data.metafields[1].validations = [{ name: 'list.min', value: '2' }, { name: 'list.max', value: '10' }];
+  assert.deepEqual(checkDefinitionFile(data, 'x').errors, []);
+  // Dates are not compared as numbers.
+  data.metafields[0].type = 'date';
+  data.metafields[0].validations = [{ name: 'min', value: '2026-01-01' }, { name: 'max', value: '2025-01-01' }];
+  assert.deepEqual(checkDefinitionFile(data, 'x').errors, []);
+});
+
 test('empty files are rejected', () => {
   assert.match(checkDefinitionFile({ recipe: 'x' }, 'x').errors[0], /defines no/);
   assert.match(checkDefinitionFile([], 'x').errors[0], /JSON object/);
