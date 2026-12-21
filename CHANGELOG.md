@@ -11,6 +11,7 @@ All notable changes to this project are documented in this file. The format foll
 ### Fixed
 
 - `mfr-delivery-estimate`: with Sundays skipped, an order placed on a Sunday before the dispatch cut-off was treated as shipped the same day, so its estimate was a day earlier than the same order placed that evening. It is now counted from Monday, like an order after the cut-off.
+- `mfr-cod-note` in the cart: a prepaid-only product with a `|` in its title, such as "Kurta | Navy", was listed as two products ("Kurta , Navy").
 
 ## 1.0.1 - 2026-12-17
 
