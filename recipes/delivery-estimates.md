@@ -8,7 +8,7 @@ Files: [`snippets/mfr-delivery-estimate.liquid`](../snippets/mfr-delivery-estima
 
 - A date range computed in Liquid, counted in **working days**, with Sundays skipped (optional).
 - Per-product overrides for made-to-order or imported products: `custom.delivery_min_days` and `custom.delivery_max_days`.
-- A store-wide **dispatch cut-off hour** in a shop metafield: order after 3 pm and the count starts tomorrow.
+- A store-wide **dispatch cut-off hour** in a shop metafield: order after 3 pm and the count starts tomorrow. An order on a skipped Sunday also counts from Monday, because nothing ships that day.
 - A **Delivery zone** metaobject and a table snippet: delivery time, fee and COD availability per city.
 - `<time datetime="...">` elements for machine-readable dates.
 
