@@ -40,13 +40,14 @@
 {%- if mfr_enabled -%}
   {%- if mfr_context == 'cart' -%}
     {%- liquid
+      # The separator must not occur in a product title, and "|" often does.
       assign mfr_prepaid = ''
       for item in cart.items
         if item.product.metafields.custom.cod_available.value == false
-          assign mfr_prepaid = mfr_prepaid | append: item.product.title | append: '|'
+          assign mfr_prepaid = mfr_prepaid | append: item.product.title | append: '%%mfr%%'
         endif
       endfor
-      assign mfr_prepaid = mfr_prepaid | split: '|' | uniq
+      assign mfr_prepaid = mfr_prepaid | split: '%%mfr%%' | uniq
     -%}
     {%- if cart.item_count > 0 -%}
       {%- if mfr_prepaid.size > 0 -%}
