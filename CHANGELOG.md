@@ -8,6 +8,10 @@ All notable changes to this project are documented in this file. The format foll
 
 - `npm run check` now rejects a definition whose numeric `min` is above its `max` (or `list.min` above `list.max`), and a `list.min` or `list.max` that is not a whole number. Date limits are not compared as numbers.
 
+### Fixed
+
+- `mfr-delivery-estimate`: with Sundays skipped, an order placed on a Sunday before the dispatch cut-off was treated as shipped the same day, so its estimate was a day earlier than the same order placed that evening. It is now counted from Monday, like an order after the cut-off.
+
 ## 1.0.1 - 2026-12-17
 
 ### Fixed

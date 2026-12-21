@@ -3,8 +3,9 @@
 
   "Estimated delivery: Fri, 18 Dec - Tue, 22 Dec". Working days come from the
   product's metafields (for made-to-order or imported items) or from the
-  defaults you pass in. Sundays can be skipped, and orders after the
-  store's dispatch cut-off hour are counted from the next day.
+  defaults you pass in. Sundays can be skipped. Orders after the store's
+  dispatch cut-off hour, or on a skipped Sunday, are counted from the next
+  day.
 
   Metafields:
   - product.metafields.custom.delivery_min_days   (number_integer)
@@ -44,7 +45,14 @@
   assign mfr_now = 'now' | date: '%s' | plus: 0
   assign mfr_hour = 'now' | date: '%H' | plus: 0
   assign mfr_cutoff = shop.metafields.custom.dispatch_cutoff_hour.value
+  assign mfr_today = 'now' | date: '%w'
+  assign mfr_ships_later = false
   if mfr_cutoff != blank and mfr_hour >= mfr_cutoff
+    assign mfr_ships_later = true
+  elsif mfr_skip_sundays and mfr_today == '0'
+    assign mfr_ships_later = true
+  endif
+  if mfr_ships_later
     assign mfr_min = mfr_min | plus: 1
     assign mfr_max = mfr_max | plus: 1
   endif
