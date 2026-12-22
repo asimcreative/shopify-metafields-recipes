@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented in this file. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## Unreleased
+
+### Added
+
+- Tests that render `mfr-delivery-estimate` and `mfr-cod-note` with LiquidJS (a new dev dependency), so their output is checked and not only their syntax: the delivery range on weekdays, after the cut-off, on a Sunday and with `skip_sundays: false`; the COD note on product pages and in the cart, including the prepaid-only list and the order limit. Both bugs fixed in 1.1.0 fail these tests.
+
 ## 1.1.0 - 2026-12-21
 
 ### Added

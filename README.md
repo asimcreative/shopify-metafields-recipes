@@ -85,7 +85,7 @@ The output creates metaobject definitions first, then shows a `metaobjectDefinit
 npm test
 ```
 
-No dependencies. `npm test` runs the unit tests (`node --test`) and then `scripts/check.mjs`, which verifies that:
+The only dependency is [LiquidJS](https://liquidjs.com/), for tests (`npm install` first). `npm test` runs the unit tests (`node --test`), which include rendering `mfr-delivery-estimate` and `mfr-cod-note` with LiquidJS at fixed dates and with sample carts, and then `scripts/check.mjs`, which verifies that:
 
 - every Liquid file has a usage header listing the metafields it reads;
 - Liquid block tags are balanced (`if`/`endif`, `for`/`endfor`, `case`/`when`, `capture`, including lines inside `{% liquid %}`), output tags are closed and `{% include %}` is not used;
