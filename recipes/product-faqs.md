@@ -59,7 +59,7 @@ The section also works on a normal page template: there is no `product`, so it s
 ```
 
 - `.value` on a list of metaobject references returns the entries in the order chosen in the admin.
-- The rich text answer is rendered with `metafield_tag`. For JSON-LD the same field goes through `metafield_tag | strip_html | json`, which produces a safe JSON string.
+- The rich text answer is rendered with `metafield_tag`. For JSON-LD the same field goes through `metafield_tag | strip_html | strip | json`, which produces a safe JSON string without stray spaces or line breaks at the ends.
 - Store-wide FAQs come from a `metaobject_list` setting, which returns the same kind of entries, so both lists share the same markup.
 
 ## FAQ

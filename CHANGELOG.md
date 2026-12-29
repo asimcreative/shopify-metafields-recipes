@@ -4,6 +4,10 @@ All notable changes to this project are documented in this file. The format foll
 
 ## Unreleased
 
+### Fixed
+
+- Docs: the size chart recipe's "How it works" example now checks `fallback_handle != blank` and escapes each cell, as the snippet does. Before, the example printed cells without `escape`, right above a note saying every cell is escaped. The FAQ recipe now names the same filters as the section (`strip_html | strip | json`).
+
 ### Added
 
 - Tests that render `mfr-delivery-estimate` and `mfr-cod-note` with LiquidJS (a new dev dependency), so their output is checked and not only their syntax: the delivery range on weekdays, after the cut-off, on a Sunday and with `skip_sundays: false`; the COD note on product pages and in the cart, including the prepaid-only list and the order limit. Both bugs fixed in 1.1.0 fail these tests.
