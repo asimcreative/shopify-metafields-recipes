@@ -68,13 +68,13 @@ With a store-wide fallback chart whose entry handle is `kurta-sizes`:
 
 ```liquid
 {%- assign chart = product.metafields.custom.size_chart.value -%}
-{%- if chart == blank -%}
-  {%- assign chart = shop.metaobjects.size_chart['kurta-sizes'] -%}
+{%- if chart == blank and fallback_handle != blank -%}
+  {%- assign chart = shop.metaobjects.size_chart[fallback_handle] -%}
 {%- endif -%}
 {%- assign rows = chart.table.value | strip | newline_to_br | strip_newlines | split: '<br />' -%}
 {%- for row in rows -%}
   {%- assign cells = row | split: ',' -%}
-  {{ cells.first | strip }}
+  {{ cells.first | strip | escape }}
 {%- endfor -%}
 ```
 
