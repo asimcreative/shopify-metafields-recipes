@@ -28,8 +28,18 @@
   assign mfr_limit = section.settings.limit
   assign mfr_picked = product.metafields.custom.related_products.value
   assign mfr_has_picked = false
+  # Picks count only if one can be shown; otherwise use the recommendations.
   if recommendations.performed? == false and mfr_picked != blank
-    assign mfr_has_picked = true
+    for item in mfr_picked
+      if item.id == product.id
+        continue
+      endif
+      if section.settings.hide_sold_out and item.available == false
+        continue
+      endif
+      assign mfr_has_picked = true
+      break
+    endfor
   endif
 -%}
 

@@ -6,6 +6,7 @@ All notable changes to this project are documented in this file. The format foll
 
 ### Fixed
 
+- `mfr-related-products`: when every hand-picked product was sold out (with "Hide sold out" on, the default) or was the current product, the section disappeared. It now loads Shopify's recommendations, as it does when nothing is picked.
 - Docs: the size chart recipe's "How it works" example now checks `fallback_handle != blank` and escapes each cell, as the snippet does. Before, the example printed cells without `escape`, right above a note saying every cell is escaped. The FAQ recipe now names the same filters as the section (`strip_html | strip | json`).
 
 ### Added
