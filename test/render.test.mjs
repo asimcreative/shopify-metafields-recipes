@@ -4,6 +4,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
+import { fileURLToPath } from 'node:url';
 import { Liquid } from 'liquidjs';
 
 const root = new URL('..', import.meta.url);
@@ -91,4 +92,36 @@ test('COD note in the cart warns when the total is over the limit', async () => 
 test('COD note says nothing when the store switches COD off', async () => {
   const shop = { metafields: { custom: { cod_enabled: metafield(false) } } };
   assert.equal(text(await render('mfr-cod-note', { shop, product: product('Lawn suit') })), '');
+});
+
+// Sections also carry Shopify-only tags, which hold no logic and are removed.
+async function renderRelated(picked, { hideSoldOut = true } = {}) {
+  const sectionEngine = new Liquid({ root: [fileURLToPath(new URL('snippets/', root))], extname: '.liquid' });
+  const source = (await readFile(new URL('sections/mfr-related-products.liquid', root), 'utf8')).replace(
+    /\{%-?\s*(style|stylesheet|javascript|schema)\s*-?%\}[\s\S]*?\{%-?\s*end\1\s*-?%\}/g,
+    ''
+  );
+  return sectionEngine.parseAndRender(source, {
+    product: { id: 1, metafields: { custom: { related_products: metafield(picked) } } },
+    recommendations: { 'performed?': false },
+    routes: { product_recommendations_url: '/recommendations/products' },
+    section: { id: 's1', settings: { limit: 4, hide_sold_out: hideSoldOut, intent: 'related' } },
+  });
+}
+
+const soldOut = { id: 2, title: 'Sold out kurta', available: false };
+const inStock = { id: 3, title: 'Cotton dupatta', available: true };
+
+test('related products: a pick that can be shown is rendered, with no recommendations request', async () => {
+  const html = await renderRelated([soldOut, inStock]);
+  assert.match(html, /Cotton dupatta/);
+  assert.doesNotMatch(html, /Sold out kurta/);
+  assert.doesNotMatch(html, /data-url/);
+});
+
+test('related products: falls back to recommendations when no pick can be shown', async () => {
+  for (const picked of [[soldOut], [{ id: 1, title: 'This product', available: true }]]) {
+    assert.match(await renderRelated(picked), /data-url="\/recommendations\/products\?section_id=s1&product_id=1/);
+  }
+  assert.match(await renderRelated([soldOut], { hideSoldOut: false }), /Sold out kurta/);
 });

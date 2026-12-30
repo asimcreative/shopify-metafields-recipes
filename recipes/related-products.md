@@ -41,8 +41,8 @@ Copy the section and the card snippet into your theme. In the theme editor open 
 {%- endif -%}
 ```
 
-1. On the product page, `recommendations.performed?` is false. If the metafield has products they are rendered straight away.
-2. If it is empty, the section outputs `<mfr-related-products data-url="...">`. The URL is `routes.product_recommendations_url` with `section_id`, `product_id`, `limit` and `intent`.
+1. On the product page, `recommendations.performed?` is false. If the metafield has products that can be shown they are rendered straight away.
+2. If it is empty, or every pick is skipped (sold out, or the current product), the section outputs `<mfr-related-products data-url="...">`. The URL is `routes.product_recommendations_url` with `section_id`, `product_id`, `limit` and `intent`.
 3. When the element comes within 400px of the screen, it fetches that URL. Shopify renders the same section again, this time with `recommendations.performed?` true, and the element swaps in the returned list.
 4. If nothing comes back, the element removes itself, so there is no empty heading.
 
